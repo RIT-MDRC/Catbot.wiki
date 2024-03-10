@@ -1,3 +1,5 @@
+> src/raspi
+
 This folder contains the Python code necessary to run the Raspberry PI. 
 
 The folder is divided up by functions. Here are the subfolders:
