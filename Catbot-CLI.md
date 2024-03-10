@@ -2,7 +2,6 @@ Catbot CLI is a command line interface for Catbot. It allows you to interact wit
 
 ## Setup
 - install [NodeJS](https://nodejs.org/en/download)
-- 
 
 ## Usage
 
