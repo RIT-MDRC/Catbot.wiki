@@ -4,4 +4,4 @@ This repository is split into several sections for different environments read t
 
 1. [.log](LOG): The log folder contains any logging info made by Raspberry PI code.
 2. [cli](CLI): CLI is written for more predictable code execution in any environment and a no-code setup.
-3. [src](SRC): main directory which contains script executed by Raspberry PI and Arduino Microcontroller.
+3. [src](Source-Code): main directory which contains script executed by Raspberry PI and Arduino Microcontroller.
