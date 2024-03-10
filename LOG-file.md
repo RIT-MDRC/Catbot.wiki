@@ -1,6 +1,3 @@
-# LOG file 
-Written by Hiroto Takeuchi - 3/10
-
 This folder contains a history of scripts that ran previously in the environment. 
 Use this folder for debugging the main or sample script file in Raspberry PI.
 
