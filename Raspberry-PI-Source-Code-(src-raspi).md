@@ -14,6 +14,7 @@ Contains the following Components:
 - Latch
 - Motor
 - Muscle
+
 EE and ME should look at this code to understand the functions available for each electrical component.
 
 
@@ -24,6 +25,7 @@ Contains the following:
 - generic_devices (output device, input device, etc.)
 - utils
 - device.py 
+
 EE could look at what these codes do but should only look at what is exported from these files. Most of which will be explained in the components folder.
 ME should not be looking at this code. (Trust me, do not waste your time. If you want to then you are in the wrong field)
 
