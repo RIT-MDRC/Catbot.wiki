@@ -83,3 +83,12 @@ The last fundamental concept I am going to cover in this page is the state manag
 ![image](https://github.com/RIT-MDRC/Catbot/assets/61609289/bcb5ad8d-cd1d-460d-922f-4315f49cad15)
 
 Here is a simple sample file using one component and allow us to manually control the latch inputs and learn the latch behavior. Something you may have realized in this script is that there is only one variable, which is the variable i or user input. Everything else is just the constant variable set to the identifiers. Using the identifiers we can achieve something similar to pointers in C where we can point at the location that the device is stored in and not have to worry about scopes and control of the variables. This still doesn't prevent us from just throwing in a pointer that doesn't exist, but now we do not have to worry about where the components live and make the scripts stupidly simple and, more importantly, readable. 
+
+But what if you want to just work without the state management? 
+Well, if you really don't like the state management you still can work with these samples. You can just throw in the instance of the devices where the identifiers are and manipulate the devices regularly. Just because the state management is used does not prevent you from just creating the component structure manually and work with that. This is heavily used for us to test each of these methods where we would just directly call these methods with the device instance thrown in as the parameter. 
+
+# Syntax
+
+Now that we have learned a little bit about how these components work fundamentally and used. Let's get down deeper and talk about how these components are actually implemented. The most important thing to understand in the internals system of the architecture is that even though it seems like we have a central location that all of the devices are stored, it in fact does not. We have multiple dictionaries to simulate storage. There are several benefit to breaking it up. 
+1. Security: This is one of the most important things to have in mind as 
+
