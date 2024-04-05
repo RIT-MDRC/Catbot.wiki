@@ -87,8 +87,97 @@ Here is a simple sample file using one component and allow us to manually contro
 But what if you want to just work without the state management? 
 Well, if you really don't like the state management you still can work with these samples. You can just throw in the instance of the devices where the identifiers are and manipulate the devices regularly. Just because the state management is used does not prevent you from just creating the component structure manually and work with that. This is heavily used for us to test each of these methods where we would just directly call these methods with the device instance thrown in as the parameter. 
 
+
+***
+
+
 # Syntax
 
 Now that we have learned a little bit about how these components work fundamentally and used. Let's get down deeper and talk about how these components are actually implemented. The most important thing to understand in the internals system of the architecture is that even though it seems like we have a central location that all of the devices are stored, it in fact does not. We have multiple dictionaries to simulate storage. There are several benefit to breaking it up. 
-1. Security: This is one of the most important things to have in mind as 
+1. Security: This is one of the most important things to have in mind as robotics software that is going to be flexible. If we have a completely flexible software it is very difficult to make sure that all of the object do not get mixed up and used in ways that was not intended to be used. I could be something like throwing identifier for one device that is different from the device that the method was written for.
+2. Single responsibility: this comes from the OOP paradigm, but organizing each dictionary to have single responsibility of storying their own respective devices will be cleaner in the long run because we can point to specific dictionary and know confidently that that dictionary will only have that compatible device and we don't have to worry about making sure the type of the device is correct. Also know that when ever we talk about contexts or store, these smaller dictionaries are what we are talking about.
+3. Improve space complexity: this is something I did my best to make it happen where each dictionary is only initialized if they are used in the main script file. Ultimately, this is makes a very minuscule difference in the long run. I realized that we can have another identifier for each context, but the reason I did not is because 1. I did not want to confuse context identifier and device identifier and 2. I wanted us to have more control over the initialization of these contexts. If you don't fully understand this do not worry it will be further below.
 
+### Python Imports
+
+A lot of people ignores python imports very often, but understanding how to use python imports are very important to controlling what gets initialized and what doesn't. In the bullet 3 above I mentioned that we can improve space complexity by only initializing contexts that we use. How we control what gets initialized or not is by utilizing the python imports.
+For example lets say you have the following imports:
+```py
+# in main.py
+from component.motor import motor_action
+
+# component.motor.__init__.py
+from . import raw_motor as raw_motor_action
+from .pin import *
+
+# component.motor.pin.__init__.py
+from . import direction_pin as direction_pin_action
+from . import speed_pin as speed_pin_action
+```
+You can imagine that all of the modules referenced in the imports are used, so other modules like `component.muscle` or `component.compressor`  will never run. So contexts initialized within those modules will never exist in the main script. That means devices that would have been stored in those contexts would also never be initialized either. 
+Some of you guys might now understand why we don't just reference context by string identifier because if we are using a certain device of another context, we can import it and enforce that the required context is initialized before anything else runs in the current module. This is also why we have a heavy reliance on coupling by context instances. 
+
+### Initialize Context
+
+We have two main methods to initialize the contexts
+1. `create_context(generic_device_name: str, device_classes: list[class], parser_func: callable = None, on_exit: callable = None)-> Context`: Creates a regular context instance for any device.
+2. `create_masked_context(ctx: Context, device_name: str)-> Context`: Duplicates the context instance passed into the method and creates smaller encapsulation
+
+> [!NOTE]
+> We have a third method `create_generic_context` which is identical version of `create_context`, but I left this one for you guys to use to further specify that certain devices just exists to be masked and further encapsulated and never used as itself. 
+
+The `create_context` method will, as the name suggest, instantiate context for a particular device classes that is passed in. 
+
+![image](https://github.com/RIT-MDRC/Catbot/assets/61609289/6f40c51e-966d-490f-81c8-6c601485aa43)
+
+The `create_masked_context` method will create context for masked devices. The masked devices are devices like switch, compressor, or speed pin within a motor device, where all of the devices can just use a simple class like digital_input_device, digital_output_device, or pwm_output_device. We also call devices that are used by masked devices to be generic devices where by themselves it is not used as a component, thus do not have an action method utilizing them. 
+
+![image](https://github.com/RIT-MDRC/Catbot/assets/61609289/5856d668-7dc9-432b-b645-68fb20d932e2)
+
+### Parsing method
+
+When we parse the config file we need a way to initialize the data stored in the config. We can just pass data straight into the parameter of the device classes, but that restrict us to have config declared in only one way, which is enough for simple structs and parameters for some devices, but for classes that requires more complex values in the constructors are not possible. By having a way to declare your own way to construct the devices will allow you to have one location to clean up any logic to the parameter passed in before the initialization or even in some complex factory devices can use these parser methods to extract logic for initializing other devices. By having a parsing method declared within the context class we can have a more powerful and flexible ways of declaring devices. 
+
+Method:
+- `device_parser(ctx: Context)-> callable[[callable], None]`: decorators for registering parsing method to a context. 
+
+Usage:
+![image](https://github.com/RIT-MDRC/Catbot/assets/61609289/91a192f6-cfa1-4d36-8086-ef7ffa4b698d)
+
+This is a simple example of how to declare a parser method. The instance returned by the method will be stored into the context and the returned instance will be used in the location of the identifier.
+
+> [!NOTE]
+> \*\* is a destructor syntax and is equivalent to doing the following:
+> ![image](https://github.com/RIT-MDRC/Catbot/assets/61609289/4ac523bc-f0b2-471a-8274-83ba73c99e5b)
+
+> [!WARNING]
+> Parser decorator is a consumer of the method, which means it returns None and the method is not callable. 
+> This may change in the future to add easier ways to debug the method, but currently is not a feature built in.
+
+### Action method
+
+This is the final method responsible for declaring all methods used in the main script. One of the main responsibility of these action methods is that they need to be able to take in a device identifier and be able to convert them to actual device instances stored in the state management. This way we can call the method with just `some_action("foo", param2)` instead of `some_action(foo, param2)` where we don't want to throw in the instance of the object when calling because that will defeat the purpose of the state management. However, at the same time we also want to be able to pass in instance of the object such that we can easily test the action methods. 
+
+Method:
+- `device_action(ctx: Context)-> callable[[callable], callable]`: Decorator responsible for wrapping the method to give the method a behavior to swap the identifiers by its actual instance object. 
+
+Usage:
+![image](https://github.com/RIT-MDRC/Catbot/assets/61609289/81c7765f-d08d-4743-81f4-ceaedbbae7c2)
+
+> [!WARNING]
+> If you pass in a identifier that is not stored in the context the method will not be called and throws an error. The identifier also have to be passed into the first parameter
+
+This wrapped method will now be usable with identifier passed in as a first parameter. The identifier will only work as the first parameter. The decorator will not look at any other parameter. This could change in the future but this syntax is very similar to how you would declare regular method within a class object with self reference. Also I would recommend declaring the first param to be the type of the actual device of the identifier such that you would get type hinting by the IDE or VSCode. 
+
+***
+
+# Fundamental difference from OOP (For SE or anyone curious)
+
+I hope with this long documentation many of you understood some of the reasons why I structured the architecture in a certain ways and why some of the syntax decisions were made, but many of you might still be like "well, why make all of this when traditional OOP in C is sufficient enough to handle all of Catbot by itself?" You might be right and, to be very honest, I agree that OOP can work. However, I consider OOP to be the biggest pitfall for many programmers and declaring this architecture is my way to fight against the heavy usage of OOP. The biggest issues, I see, with many students that have never actually programmed outside of classes is that they only know the OOP paradigm and can not wrap their minds around completely opposite paradigms like Functional Programming. Now, it is true that languages like Java allow heavy usage of classes and OOP patterns, but the language's popularity is a clear signs of failure in my opinion and the structure of the software for Java gets very messy the more stuff we write, which is something I wanted to avoid as a programmer since that could cause documentation that is 4 times longer than this documentation and will have logic spread out all over the code base. When we learn patterns like mediator patterns, strategy patterns, and absolute factory patterns they all have their upside but most of them have downsides and none of them are a bullet proof solution that is the answer to all of the projects. I could not have agreed more when one of the Youtuber I referenced to create this architecture said the following: "OOP patterns are just a bandage for where OOP fails the most." I still believe having a fundamental knowledge of OOP is important to have in the back of our minds as it suggest good ways to think about software architecture, but using OOP as the solution is where I believe is the failure for all of the patterns. Thats why I like to put OOP aside when programming and just code like you are coding scratch and write simple and intuitive and completely procedural code. 
+
+This architecture could not have worked if it was not in Python, and I am very firm on this stance as Python supports OOP paradigm, but not completely. When we try to do full OOP in Python, a lot of us will be like "well, how do you do private methods? How do you do interfaces?" And I do not have answers to those questions, but these things can be conceptually be applied when I use the architecture. For example, if you want to make a private method, you can embed into the device classes and that is private because none of the script files have access to those objects. The public methods are all of the methods declared outside of the device classes. You can also technically have inheritance of these methods by declaring methods for generic devices which can be used by all of the masked devices.
+
+However funny enough, the architecture also punishes some uses of OOP because if we tried to make any methods within the device classes, those methods are, again, "private" and we physically will not be able to call them meaning you will have to add a redundant public method declared outside of the class making OOP just completely useless or harder to work with. This is also something I also hate about private methods in general because it was meant to abstract internal and repeated logic that should not be accessible, but bad programmers just makes private methods because they want to be quirky and make an identical public methods that just calls the private method. If this is you then OOP is unfortunately not your friend. For programmers that is used to writing a lot of classes in Java code, this might be a tough architecture to work with, but think of this architecture as an exercise to use alternate paradigm and think differently than what you were taught in class. If this applies to you, then I am very happy as that means that my architecture is working the way it was intended, to open our minds to think different. 
+
+Written by Hiroto Takeuchi
+4/4/2024
