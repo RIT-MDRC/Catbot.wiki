@@ -169,6 +169,32 @@ Usage:
 
 This wrapped method will now be usable with identifier passed in as a first parameter. The identifier will only work as the first parameter. The decorator will not look at any other parameter. This could change in the future but this syntax is very similar to how you would declare regular method within a class object with self reference. Also I would recommend declaring the first param to be the type of the actual device of the identifier such that you would get type hinting by the IDE or VSCode. 
 
+### Struct Object
+
+If we have all of the methods outside of classes to be used to in the main scripts, you might wonder what should be in the actual device objects. So far, we have defined all of the methods that are usually defined within the class to be declared outside of the class which leaves the class with just the attributes of the class. This certain usage of classes and plain objects are most popular in Web dev and unfortunately its not more performant to use this structure of state than just having regular classes, but it does make the rest of the code easier to handle, so this is the structure of the code I recommend everyone to use. The biggest feature we use is the dataclass decorator.
+
+What is dataclass?
+
+The Dataclass decorator is used to wrap the entire class such that they have extra abstracted definitions of the simple class you defined such that each class you defined is more complete. There are even ways to increase performance with just one extra parameter. One of the main feature it has is it adds constructor method. 
+
+> [!NOTE]
+> There are more complex usage of the constructor portion of the class which I will not go over in this doc, but you can learn more about them [here](https://docs.python.org/3/library/dataclasses.html).
+
+Lets say you have the following syntax:
+![image](https://github.com/RIT-MDRC/Catbot/assets/61609289/8b166651-7e52-46f4-a478-4423bc2482d6)
+
+`slot=true` is a feature built in dataclass method that works with python's __slot__ dunder method in class, and the decorator will also add a similar constructor as the following:
+![image](https://github.com/RIT-MDRC/Catbot/assets/61609289/cee072c5-2e8b-42b0-a77c-a26419736b24)
+
+You can imagine how simple defining classes for this architecture will be without all of the redundant constructor. That leaves us with just the class definition above to be sufficient for the RawMotor class. You might have also realized that speed and direction attribute of the RawMotor class is another device object, and it couples the class with that certain class. We can actually just store the identifier of the class instead and not have the actual instances to be coupled to each other. 
+
+### Construct multiple device classes at once
+
+> [!WARNING]
+> PR #25 is currently open that will drastically change the syntax around this portion of the doc and thus will advise that you look at the new syntax in the PR as it will most likely going to be merged in the next few weeks. And this will also purposely not going to reference the syntax too much here.
+
+In the last RawMotor class example we saw that there was another device class within. If you remember for the config file, we can actually throw in the inner device's attributes as the value of the inner device in the outer device. For this to work we need to use the `device_attr(ctx: Context, attr_name: str)` decorator. This decorator will wrap the constructor of the class on top of the dataclass constructor such that we can throw in the attributes of the inner device class and will construct the inner device before constructing the outer device. Make sure that the decorator is on top of the dataclass decorator such that the dataclass decorator initialize the entire class before the device_attr decorator. If you have multiple inner device then you can just wrap multiple decorators. 
+
 ***
 
 # Fundamental difference from OOP (For SE or anyone curious)
