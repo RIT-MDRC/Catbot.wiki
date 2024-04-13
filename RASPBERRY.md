@@ -191,7 +191,7 @@ You can imagine how simple defining classes for this architecture will be withou
 ### Construct multiple device classes at once
 
 > [!WARNING]
-> PR #25 is currently open that will drastically change the syntax around this portion of the doc and thus will advise that you look at the new syntax in the PR as it will most likely going to be merged in the next few weeks. And this will also purposely not going to reference the syntax too much here.
+> [PR #26](https://github.com/RIT-MDRC/Catbot/pull/26) is currently open that will drastically change the syntax around this portion of the doc and thus will advise that you look at the new syntax in the [PR](https://github.com/RIT-MDRC/Catbot/pull/26) as it will most likely going to be merged in the next few weeks. And this will also purposely not going to reference the syntax too much here.
 
 In the last RawMotor class example we saw that there was another device class within. If you remember for the config file, we can actually throw in the inner device's attributes as the value of the inner device in the outer device. For this to work we need to use the `device_attr(ctx: Context, attr_name: str)` decorator. This decorator will wrap the constructor of the class on top of the dataclass constructor such that we can throw in the attributes of the inner device class and will construct the inner device before constructing the outer device. Make sure that the decorator is on top of the dataclass decorator such that the dataclass decorator initialize the entire class before the device_attr decorator. If you have multiple inner device then you can just wrap multiple decorators. 
 
@@ -205,5 +205,14 @@ This architecture could not have worked if it was not in Python, and I am very f
 
 However funny enough, the architecture also punishes some uses of OOP because if we tried to make any methods within the device classes, those methods are, again, "private" and we physically will not be able to call them meaning you will have to add a redundant public method declared outside of the class making OOP just completely useless or harder to work with. This is also something I also hate about private methods in general because it was meant to abstract internal and repeated logic that should not be accessible, but bad programmers just makes private methods because they want to be quirky and make an identical public methods that just calls the private method. If this is you then OOP is unfortunately not your friend. For programmers that is used to writing a lot of classes in Java code, this might be a tough architecture to work with, but think of this architecture as an exercise to use alternate paradigm and think differently than what you were taught in class. If this applies to you, then I am very happy as that means that my architecture is working the way it was intended, to open our minds to think different. 
 
-Written by Hiroto Takeuchi
+
+***
+
+### EDITS
+
+Created by Hiroto Takeuchi
 4/4/2024
+
+Edited by Hiroto Takeuchi
+4/13/2024
+Fixed warning Construct multiple device classes at once
