@@ -204,7 +204,7 @@ An example can be seem in the Latch factory class below:
 ![image](https://github.com/RIT-MDRC/Catbot/assets/61609289/9da999b6-ce5b-42fa-a0b0-176c5da3ddff)
 
 > [!WARNING]
-> If you use option 2 or 3 to construct the higher level component, within the `@device_action` methods we will not be able to access any of the attributes within the inner device. For example, `higherDevice.innerDevice.on()` would be invalid because .innerDevice is an identifier and does not have such property. A fix for this is to pass the innerDevice as the parameter of the inner device's `@device_action` function: `innerDevice_action.on(higherDevice.innerDevice)`. Option 1 is allowed to make it easier to quickly change the attribute of the inner device for testing.
+> If you use option 2 or 3 to construct the higher level component, within the `@device_action` methods, we will not be able to access any of the attributes within the inner device. For example, `higherDevice.innerDevice.on()` would be invalid because .innerDevice is an identifier and does not have such property. A fix for this is to pass the innerDevice as the parameter of the inner device's `@device_action` function: `innerDevice_action.on(higherDevice.innerDevice)`. Option 1 is allowed to make it easier to quickly change the attribute of the inner device for testing.
 
 ***
 
