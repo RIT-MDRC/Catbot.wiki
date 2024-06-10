@@ -96,7 +96,7 @@ Well, if you really don't like the state management you still can work with thes
 Now that we have learned a little bit about how these components work fundamentally and used. Let's get down deeper and talk about how these components are actually implemented. The most important thing to understand in the internals system of the architecture is that even though it seems like we have a central location that all of the devices are stored, it in fact does not. We have multiple dictionaries to simulate storage. There are several benefit to breaking it up. 
 1. Security: This is one of the most important things to have in mind as robotics software that is going to be flexible. If we have a completely flexible software it is very difficult to make sure that all of the object do not get mixed up and used in ways that was not intended to be used. I could be something like throwing identifier for one device that is different from the device that the method was written for.
 2. Single responsibility: this comes from the OOP paradigm, but organizing each dictionary to have single responsibility of storying their own respective devices will be cleaner in the long run because we can point to specific dictionary and know confidently that that dictionary will only have that compatible device and we don't have to worry about making sure the type of the device is correct. Also know that when ever we talk about contexts or store, these smaller dictionaries are what we are talking about.
-3. Improve space complexity: this is something I did my best to make it happen where each dictionary is only initialized if they are used in the main script file. Ultimately, this is makes a very minuscule difference in the long run. I realized that we can have another identifier for each context, but the reason I did not is because 1. I did not want to confuse context identifier and device identifier and 2. I wanted us to have more control over the initialization of these contexts. If you don't fully understand this do not worry it will be further below.
+3. Improve space complexity: this is something I did my best to make it happen where each dictionary is only initialized if they are used in the main script file. Ultimately, this is makes a very minuscule difference in the long run. I realized that we can have another identifier for each context, but the reason I did not is because 1. I did not want to confuse context identifier and device identifier and 2. I wanted us to have more control over the initialization of these contexts. If you don't fully understand this do not worry it will be explained in the next section.
 
 ### Python Imports
 
@@ -104,7 +104,7 @@ A lot of people ignores python imports very often, but understanding how to use 
 For example lets say you have the following imports:
 ```py
 # in main.py
-from component.motor import motor_action
+from component.motor import raw_motor_action
 
 # component.motor.__init__.py
 from . import raw_motor as raw_motor_action
@@ -115,7 +115,6 @@ from . import direction_pin as direction_pin_action
 from . import speed_pin as speed_pin_action
 ```
 You can imagine that all of the modules referenced in the imports are used, so other modules like `component.muscle` or `component.compressor`  will never run. So contexts initialized within those modules will never exist in the main script. That means devices that would have been stored in those contexts would also never be initialized either. 
-Some of you guys might now understand why we don't just reference context by string identifier because if we are using a certain device of another context, we can import it and enforce that the required context is initialized before anything else runs in the current module. This is also why we have a heavy reliance on coupling by context instances. 
 
 ### Initialize Context
 
@@ -124,19 +123,19 @@ We have two main methods to initialize the contexts
 2. `create_masked_context(ctx: Context, device_name: str)-> Context`: Duplicates the context instance passed into the method and creates smaller encapsulation
 
 > [!NOTE]
-> We have a third method `create_generic_context` which is identical version of `create_context`, but I left this one for you guys to use to further specify that certain devices just exists to be masked and further encapsulated and never used as itself. 
+> We have a third method `create_generic_context` which is identical version of `create_context`, but I left this one for you guys to use to further specify that certain devices just exists to be masked and further encapsulated and never used as itself. (i.e. input_device_ctx, output_device_ctx)
 
 The `create_context` method will, as the name suggest, instantiate context for a particular device classes that is passed in. 
 
-![image](https://github.com/RIT-MDRC/Catbot/assets/61609289/6f40c51e-966d-490f-81c8-6c601485aa43)
+![image](https://github.com/RIT-MDRC/Catbot/assets/61609289/c9fd5649-4f06-4edb-8731-c74352a0bba2)
 
 The `create_masked_context` method will create context for masked devices. The masked devices are devices like switch, compressor, or speed pin within a motor device, where all of the devices can just use a simple class like digital_input_device, digital_output_device, or pwm_output_device. We also call devices that are used by masked devices to be generic devices where by themselves it is not used as a component, thus do not have an action method utilizing them. 
 
-![image](https://github.com/RIT-MDRC/Catbot/assets/61609289/5856d668-7dc9-432b-b645-68fb20d932e2)
+![image](https://github.com/RIT-MDRC/Catbot/assets/61609289/b27639d5-4bd4-484e-ba9e-6778b550aac3)
 
 ### Parsing method
 
-When we parse the config file we need a way to initialize the data stored in the config. We can just pass data straight into the parameter of the device classes, but that restrict us to have config declared in only one way, which is enough for simple structs and parameters for some devices, but for classes that requires more complex values in the constructors are not possible. By having a way to declare your own way to construct the devices will allow you to have one location to clean up any logic to the parameter passed in before the initialization or even in some complex factory devices can use these parser methods to extract logic for initializing other devices. By having a parsing method declared within the context class we can have a more powerful and flexible ways of declaring devices. 
+When we parse the config file we need a way to initialize the data stored in the config. We can just pass data straight into the parameter of the device classes, but that restrict us to have config declared in only one way, which is enough for simple structs and parameters for some devices, but for classes that requires more complex values in the constructors are not possible. By having a way to declare your own way to construct the devices outside of class initializers will allow you to have one location to clean up any logic to the parameter passed in before the initialization or even in some complex factory devices can use these parser methods to extract logic for initializing other devices. By having a parsing method declared within the context class we can have a more powerful and flexible ways of declaring devices. This also allows us to use library classes as well and gives us more freedom without having to create an inherited class.
 
 Method:
 - `device_parser(ctx: Context)-> callable[[callable], None]`: decorators for registering parsing method to a context. 
@@ -147,7 +146,7 @@ Usage:
 This is a simple example of how to declare a parser method. The instance returned by the method will be stored into the context and the returned instance will be used in the location of the identifier.
 
 > [!NOTE]
-> \*\* is a destructor syntax and is equivalent to doing the following:
+> `**` is a destructor syntax and is equivalent to doing the following:
 > ![image](https://github.com/RIT-MDRC/Catbot/assets/61609289/4ac523bc-f0b2-471a-8274-83ba73c99e5b)
 
 > [!WARNING]
@@ -188,12 +187,21 @@ Lets say you have the following syntax:
 
 You can imagine how simple defining classes for this architecture will be without all of the redundant constructor. That leaves us with just the class definition above to be sufficient for the RawMotor class. You might have also realized that speed and direction attribute of the RawMotor class is another device object, and it couples the class with that certain class. We can actually just store the identifier of the class instead and not have the actual instances to be coupled to each other. 
 
-### Construct multiple device classes at once
+### Construct inner device within the higher device component
 
-> [!WARNING]
-> [PR #26](https://github.com/RIT-MDRC/Catbot/pull/26) is currently open that will drastically change the syntax around this portion of the doc and thus will advise that you look at the new syntax in the [PR](https://github.com/RIT-MDRC/Catbot/pull/26) as it will most likely going to be merged in the next few weeks. And this will also purposely not going to reference the syntax too much here.
+In the last RawMotor class example, we saw that there was another device class within which we can call a higher level component. For the constructor of the higher component, at least one parameter require the value to be the inner device. We have several ways this can be done:
+1. Pass the instance of the inner object (mainly used for testing)
+   - Instance is directly passed in with no operation on the value during initialization.
+2. Pass the identifier of the inner object
+   - Identifier is also directly passed into the class with no operation. This is okay because the device action function will convert the identifier to the stored instance during runtime.
+3. Pass the parameter to construct the inner device
+   - The parameter of the inner object will be used to construct the object during initialization. This requires us to add extra logic to instantiate the inner device during construction of the outer object. This is done by the `@device` decorator where the decorator will wrap the \_\_init\_\_ function to add the extra logic. For this to work, the `@device` decorator needs to know whether a certain value needs an extra logic to construct an instance of the inner object or not. To indicate to the decorator that a certain attribute is a inner device we use the `identifier(ctx: Context)` function to "mark" the attribute, which will then be picked up by the decorator on runtime to then be converted during execution. 
 
-In the last RawMotor class example we saw that there was another device class within. If you remember for the config file, we can actually throw in the inner device's attributes as the value of the inner device in the outer device. For this to work we need to use the `device_attr(ctx: Context, attr_name: str)` decorator. This decorator will wrap the constructor of the class on top of the dataclass constructor such that we can throw in the attributes of the inner device class and will construct the inner device before constructing the outer device. Make sure that the decorator is on top of the dataclass decorator such that the dataclass decorator initialize the entire class before the device_attr decorator. If you have multiple inner device then you can just wrap multiple decorators. 
+Since all of the logic above is baked into the constructor by the decorator, we can eliminate any extra logic necessary in the constructor function. However, do note that the constructor function will run prior to the logic above. Here is the order of execution:
+`@device_parser` function > `@device` function > Device.\_\_init\_\_() or `@dataclass` init and postinit
+
+An example can be seem in the Latch factory class below:
+![image](https://github.com/RIT-MDRC/Catbot/assets/61609289/9da999b6-ce5b-42fa-a0b0-176c5da3ddff)
 
 ***
 
@@ -215,4 +223,8 @@ Created by Hiroto Takeuchi
 
 Edited by Hiroto Takeuchi
 4/13/2024
-Fixed warning Construct multiple device classes at once
+Fixed warning "Construct multiple device classes at once"
+
+Edited by Hiroto Takeuchi
+6/9/2024
+Added "Construct inner device within the higher device component" and removed "Construct multiple device classes at once"
