@@ -1,24 +1,22 @@
-# Change log
+# FALL 2024
 
-## FALL 2024
-
-### CAN Motor Control
+## CAN Motor Control
 Dev: __
 
-#### Research Result
-#### Implementation Challenges
+### Research Result
+### Implementation Challenges
 
 
-### Testing
+## Testing
 Dev: __,__
 
-#### Implementation Challenges
+### Implementation Challenges
 
 
-### ROS Implementation
+## ROS Implementation
 Dev: Hiroto Takeuchi
 
-#### Research Result
+### Research Result
 
 > [!NOTE]
 > Detailed note of the research can be found [here](https://docs.google.com/document/d/1V5NX_IK05KTY3oaS8Vvb-Uy9RG5IXSQ7VYDZkt2Scso/edit?usp=sharing)
@@ -30,7 +28,7 @@ Key Concepts Learned:
 * Actions: More complex communication where a strict communication order can be programmed at the ROS layer.
 * DDS: Data distribution service is a single node that manages request to another node and act as a central node in a star network.
 
-#### Design Idea
+### Design Idea
 
 Issue being resolved:
 During the implementation of the UI in Spring 2024, we faced many challenges with managing callbacks. Specifically having a polling process for UI due to textual UI and a few blocking functions needed by the low level control. This brought up the concern of adding more CPU bound computation and real time control which was not very scalable with the current architecture. 
@@ -107,7 +105,7 @@ I believe that option 2 is very convincing as it respects both kinds of requirem
 
 Thus Option 2 seems very ideal for our project.
 
-#### Implementation Note
+### Implementation Note
 
 We decided on implementing option 2 based on our conclusion. There was also another discovery that was made as we implemented ROS. We have realized that there is a Mutex Callback group that allows us to separate our event calls to not collide. This reduced our need to implement our own event loop and made our implementation much simpler. 
 Biggest challenge we had with ROS, however, is the setup. The documentation is very lacking and requires many hours of experimenting and debugging. This brought me to believe we would need to simplify ros library implementation or create our own documentation of ROS. The main issue with the ROS documentation is the fact that the documentation page only has tutorial and never links directly to APIs. It also added extra difficulty as there was no project template or a up to date project structure guide which proved to be difficult as it recommended several different project structure libraries like colcon and setuptools.
