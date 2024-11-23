@@ -1,7 +1,5 @@
 # External Links for Resources
 
-***
-
 ## ROS
 * Installation: [LINK](https://docs.ros.org/en/jazzy/Installation.html)
 * Tutorials: [LINK](https://wiki.ros.org/ROS/Tutorials)
