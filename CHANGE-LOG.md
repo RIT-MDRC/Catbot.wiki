@@ -8,10 +8,32 @@ Dev: __
 
 
 ## Testing
-Dev: __,__
+Dev: Isabelle Arthur, Ben Barish
+
+### Pre ROS 2 Implentation Testing
+Tested Components:
+* Muscle
+* ADC
+* Compressor
+* Direction Pin
+* Interrupt Pin
+* IO Expander
+* Latch Pin 
+* Latch
+* Limit Switch
+* Motor
+* Potentiometer
+* Valve
+* Speed Pin
+* Raw Motor
+
+### Testing Philosophy
+
+The core philosophy of our unit testing was using an object-oriented solution of injecting mock dependencies into the component being tested, allowing the focus of each unit test module to be on the individual component rather than the entire system. Sometihng to note is that we did not test every single component in our code base, as we skipped testing components that are essentially external library code that is wrapped to fit within our architecture. 
 
 ### Implementation Challenges
 
+During unit testing, we found errors within library code, causing bizzare errors such as the library requiring an identifier when constructing a component, but also throwing an error when an identifier was given. Other difficulties included learning how to create objects within the library, as those who worked on the unit testing were new to catbot's architecture while writing unit tests, so understanding how it worked was a challenge by itself. Finally, we also had difficulties with importing libraries on non linux machines, as some libraries used in our codebase are linux only.
 
 ## ROS Implementation
 Dev: Hiroto Takeuchi
