@@ -1,13 +1,8 @@
-This folder contains the major code written for execution in Raspberry PI and Arduino.
+# ROS Packages
 
-### [Raspberry PI](RASPBERRY)
+## UI
+This contains main node that allows user/dev of catbot to interact with the bot and controls the robot using a terminal UI.
 
-> ./src/raspi 
-
-Contains source code written for Raspberry PI with a main execution file written in Python with some lower-level code written in C++. 
-
-### [Arduino Microcontroller](ARDUINO)
-
-> ./src/arduino
-
-Contains source code uploaded on the Arduino written in Arduino C++.
+## Foundation
+This contains all of the source code required to make direct instruction to low level hardware.
+See [RASPBERRY](https://github.com/RIT-MDRC/Catbot/wiki/RASPBERRY#component) for more architecture guide on this directory.
