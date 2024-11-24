@@ -1,5 +1,9 @@
 This folder contains a history of scripts that ran previously in the environment. 
-Use this folder for debugging the main or sample script file in Raspberry PI.
+Use this folder for debugging the foundation node or sample script file in Raspberry PI.
+
+> [!WARNING]
+> This is the directory `.log` that starts with a period, not to be confused with `log` from the ROS system log.
+
 
 ## File Naming Convention
 
