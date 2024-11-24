@@ -26,7 +26,7 @@ Each with their own packages.
 ## Foundation
 Currently we have many topic that represents requests from the UI to the foundation. These are representing the requests made from the UI to the foundation node. The topic path follows the schema below:
 ```bash
-<component_module_name>/<component_function_name>/<device_name>
+<context_name>/<context_function_name>/<device_name>
 ```
 One caveat of this schema is that for every device we add on the component module, the number of paths will increase by the number of function that is available for that device. However, this was chosen over putting the device identifier into the parameter to reduce the complexity of the topic param type declaration. This also allows us to automatically declare paths for every device without having to manually declare topic path for every device name.
 
