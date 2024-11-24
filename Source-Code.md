@@ -30,6 +30,6 @@ Currently we have many topic that represents requests from the UI to the foundat
 ```
 See [RASPBERRY](https://github.com/RIT-MDRC/Catbot/wiki/RASPBERRY) for more information on vocab(context, device action, etc.)
 
-One caveat of this schema is that for every device we add on the component module, the number of paths will increase by the number of function that is available for that device. However, this was chosen over putting the device identifier into the parameter to reduce the complexity of the topic param type declaration. This also allows us to automatically declare paths for every device without having to manually declare topic path for every device name.
+One caveat of this schema is that for every device we add on the component module, the number of paths will increase by the number of function that is available for that device. However, this was chosen over putting the device identifier into the parameter which would have increased the complexity of the topic param type declaration. This also allows us to automatically declare paths for every device without having to manually declare topic path for every device name.
 
 We do not have a feedback from the foundation to the UI currently and will be the goal of next semester.
