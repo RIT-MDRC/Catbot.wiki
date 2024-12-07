@@ -1,11 +1,19 @@
 # FALL 2024
 
 ## CAN Motor Control
-Dev: __
+Dev: Daniel Maher
 
 ### Research Result
+
+The cantools package contains a lot of tools to make the can communication with the motor easy, so the can bus and ODrive motor components will mostly just need to be wrappers for the various functions. The motor routinely sends messages on the bus that report its state, so the pi should automatically check these messages to make sure it stays up to date with the motor's current position (this is done with a listener object provided by the CAN package).
+
+The ODrive has 2 modes that could be useful for our purposes: position control and velocity control. Since the motors are driving legs and not wheels, position control would likely be the most useful for us. The hardware team has set the motor to use position control by default, with a "trajectory" mode that controls the velocity and acceleration. This means that the motor has a set target velocity and acceleration that it always tries to use when moving to a particular position. The velocity and acceleration are set in the motor config by the hardware team, however the CAN protocol includes commands to change these if we want finer control over the movement.
+
 ### Implementation Challenges
 
+One challenge that I ran into was the way the cantools package handles enum-style values. When reading a parameter that uses an enum value, there are 2 different data types it could return depending on the value that is read: an int and a custom object. The integer value of the enum is most useful for me, and the only way to get the integer value from the object is to access a field of it (the object can not be cast to int, and the field that needs to be accessed is not present in regular int objects, so it would crash). This behavior was not documented and so it caused problems with reading the motor status, which uses these enum values.
+
+Another notable challenge with building the ODrive component was the lack of documentation for the CAN messages. The ODrive docs contains a list of the commands available and the parameters they include, however it only has the names of the commands/parameters, and doesn't give any explanation for any of them. This was particularly challenging when figuring out how to control the motor velocity while in position control, as many of the velocity-related commands/parameters either do something different from what we thought, or don't work in position control.
 
 ## Testing
 Dev: Isabelle Arthur, Ben Barish
